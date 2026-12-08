@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "archgolem",
+  "version": "${version}",
+  "name": "Arch Golem",
+  "description": "After enough villager kills, a powerful hostile iron golem may spawn near the offender.",
+  "authors": [
+    "Jahus"
+  ],
+  "license": "Apache-2.0",
+  "icon": "assets/archgolem/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.jahus.archgolem.ArchGolemMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
