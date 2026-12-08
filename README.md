@@ -15,11 +15,12 @@ Environment: Server-side / single-player.
 
 ## Commands (permission level 2 / gamemaster)
 
-| Command                           | Description     |
-|-----------------------------------|-----------------|
-| `/archgolem get <player>`         | Show kill count |
-| `/archgolem reset <player>`       | Set kills to 0  |
-| `/archgolem set <player> <kills>` | Set kill count  |
+| Command                           | Description                     |
+|-----------------------------------|---------------------------------|
+| `/archgolem get <player>`         | Show kill count                 |
+| `/archgolem reset <player>`       | Set kills to 0                  |
+| `/archgolem set <player> <kills>` | Set kill count                  |
+| `/archgolem config get`           | Shows the current configuration |
 
 Suggestions use the server player list + local cache only (no Mojang calls).
 

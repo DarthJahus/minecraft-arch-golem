@@ -23,11 +23,21 @@ public final class ModConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("arch-golem.json");
 
+	public static final String DEFAULT_SPAWN_MESSAGE =
+			"%player% has gone too far in killing villagers. The Hosts have sent an Arch-Golem to bring %player% to justice.";
+
 	public int killThreshold = 100;
 	public double spawnChance = 0.05;
 	public int searchRadius = 8;
 	public int nauseaTicks = 200;
 	public String golemName = "Arch-Golem";
+	/** Visual / hitbox scale. Clamped to [0.25, 10]. */
+	public double scale = 1.25;
+	/**
+	 * Broadcast when an Arch-Golem spawns.
+	 * Placeholder: {@code %player%} = offender name. Empty string disables the message.
+	 */
+	public String spawnMessage = DEFAULT_SPAWN_MESSAGE;
 
 	/** Attribute id path (e.g. max_health): absolute or xN. */
 	public Map<String, String> attributes = defaultAttributes();
@@ -55,6 +65,12 @@ public final class ModConfig {
 			if (root.has("golem_name")) {
 				cfg.golemName = root.get("golem_name").getAsString();
 			}
+			if (root.has("scale")) {
+				cfg.scale = clampScale(root.get("scale").getAsDouble());
+			}
+			if (root.has("spawn_message")) {
+				cfg.spawnMessage = root.get("spawn_message").getAsString();
+			}
 			if (root.has("attributes") && root.get("attributes").isJsonObject()) {
 				cfg.attributes = new LinkedHashMap<>();
 				JsonObject attrs = root.getAsJsonObject("attributes");
@@ -77,6 +93,8 @@ public final class ModConfig {
 		root.addProperty("search_radius", searchRadius);
 		root.addProperty("nausea_ticks", nauseaTicks);
 		root.addProperty("golem_name", golemName);
+		root.addProperty("scale", scale);
+		root.addProperty("spawn_message", spawnMessage);
 		JsonObject attrs = new JsonObject();
 		for (var e : attributes.entrySet()) {
 			attrs.addProperty(e.getKey(), e.getValue());
@@ -92,6 +110,24 @@ public final class ModConfig {
 		}
 	}
 
+	/** Pretty dump for {@code /archgolem config get}. */
+	public String formatForDisplay() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("Arch Golem config:\n");
+		sb.append("  kill_threshold = ").append(killThreshold).append('\n');
+		sb.append("  spawn_chance = ").append(spawnChance).append('\n');
+		sb.append("  search_radius = ").append(searchRadius).append('\n');
+		sb.append("  nausea_ticks = ").append(nauseaTicks).append('\n');
+		sb.append("  golem_name = ").append(golemName).append('\n');
+		sb.append("  scale = ").append(scale).append('\n');
+		sb.append("  spawn_message = ").append(spawnMessage).append('\n');
+		sb.append("  attributes:");
+		for (var e : attributes.entrySet()) {
+			sb.append("\n    ").append(e.getKey()).append(" = ").append(e.getValue());
+		}
+		return sb.toString();
+	}
+
 	/**
 	 * Defaults oriented around Hard iron-golem baseline
 	 * (100 hp, ~15 attack damage attr, 0.25 speed, 100% KB resist).
@@ -104,6 +140,7 @@ public final class ModConfig {
 		m.put("knockback_resistance", "1.0");    // already full; keep explicit
 		m.put("armor", "12");                    // extra resistance
 		m.put("step_height", "3.0");
+		m.put("scale", "1.25");                  // bigger
 		m.put("entity_interaction_range", "+2"); // absolute offset handled in resolver
 		m.put("attack_range", "+2");
 		return m;
@@ -133,4 +170,9 @@ public final class ModConfig {
 			return vanilla;
 		}
 	}
+
+	public static double clampScale(double v) {
+		return Math.clamp(v, 0.25, 10.0);
+	}
+
 }

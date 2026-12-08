@@ -43,6 +43,7 @@ public final class GolemSpawner {
 		golem.setCustomNameVisible(true);
 
 		applyAttributes(golem);
+		applyScale(golem);
 
 		golem.setTarget(player);
 		golem.setPersistentAngerTarget(EntityReference.of(player));
@@ -70,9 +71,43 @@ public final class GolemSpawner {
 			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, ArchGolemMod.CONFIG.nauseaTicks, 0));
 		}
 
+		broadcastSpawnMessage(level, player);
+
 		ArchGolemMod.LOGGER.info("Spawned {} at {} for {}",
 				ArchGolemMod.CONFIG.golemName, pos, player.getScoreboardName());
 		return true;
+	}
+
+	private static void broadcastSpawnMessage(ServerLevel level, ServerPlayer player) {
+		String template = ArchGolemMod.CONFIG.spawnMessage;
+		if (template == null || template.isBlank()) {
+			return;
+		}
+		String text = template.replace("%player%", player.getScoreboardName());
+		Component message = Component.literal(text);
+		level.getServer().getPlayerList().broadcastSystemMessage(message, false);
+	}
+
+	private static void applyScale(IronGolem golem) {
+		double scale = ModConfig.clampScale(ArchGolemMod.CONFIG.scale);
+		// Prefer the scale attribute when present (1.20.5+ / 26.x)
+		var holder = BuiltInRegistries.ATTRIBUTE.get(Identifier.withDefaultNamespace("scale"));
+		if (holder.isPresent()) {
+			AttributeInstance instance = golem.getAttribute(holder.get());
+			if (instance != null) {
+				instance.setBaseValue(scale);
+				return;
+			}
+		}
+		// Fallback: Attributes.SCALE if mapped as a constant
+		try {
+			AttributeInstance instance = golem.getAttribute(Attributes.SCALE);
+			if (instance != null) {
+				instance.setBaseValue(scale);
+			}
+		} catch (Throwable ignored) {
+			ArchGolemMod.LOGGER.warn("Could not apply scale={}", scale);
+		}
 	}
 
 	private static IronGolem createGolem(ServerLevel level) {

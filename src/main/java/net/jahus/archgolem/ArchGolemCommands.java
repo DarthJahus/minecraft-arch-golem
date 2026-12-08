@@ -4,7 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -20,16 +19,12 @@ public final class ArchGolemCommands {
 	}
 
 	private static final SuggestionProvider<CommandSourceStack> ALL_KNOWN_PLAYERS =
-			(ctx, builder) -> {
-				List<String> names = KillTracker.suggestPlayerNames(ctx.getSource().getServer());
-				return SharedSuggestionProvider.suggest(names, builder);
-			};
+			(ctx, builder) -> SharedSuggestionProvider.suggest(
+					KillTracker.suggestPlayerNames(ctx.getSource().getServer()), builder);
 
 	private static final SuggestionProvider<CommandSourceStack> PLAYERS_WITH_KILLS =
-			(ctx, builder) -> {
-				List<String> names = KillTracker.suggestPlayersWithKills(ctx.getSource().getServer());
-				return SharedSuggestionProvider.suggest(names, builder);
-			};
+			(ctx, builder) -> SharedSuggestionProvider.suggest(
+					KillTracker.suggestPlayersWithKills(ctx.getSource().getServer()), builder);
 
 	public static void register(
 			CommandDispatcher<CommandSourceStack> dispatcher,
@@ -52,7 +47,14 @@ public final class ArchGolemCommands {
 										.suggests(ALL_KNOWN_PLAYERS)
 										.then(Commands.argument("kills", IntegerArgumentType.integer(0))
 												.executes(ArchGolemCommands::set))))
+						.then(Commands.literal("config")
+								.then(Commands.literal("get")
+										.executes(ArchGolemCommands::configGet)))
 		);
+	}
+
+	private static String plural(int n) {
+		return n == 1 ? "" : "s";
 	}
 
 	private static int get(CommandContext<CommandSourceStack> ctx) {
@@ -60,13 +62,13 @@ public final class ArchGolemCommands {
 		var online = KillTracker.findOnline(ctx.getSource().getServer(), name);
 		if (online.isPresent()) {
 			int kills = KillTracker.get(online.get());
-			ctx.getSource().sendSuccess(() -> Component.literal(name + " has " + kills + " villager kill(s)"), false);
+			ctx.getSource().sendSuccess(() -> Component.literal("%s has %d villager kill%s".formatted(name, kills, plural(kills))), false);
 			return kills;
 		}
 		var cached = KillTracker.findCached(name);
 		if (cached.isPresent()) {
 			int kills = cached.get().kills();
-			ctx.getSource().sendSuccess(() -> Component.literal(name + " has " + kills + " villager kill(s) (cached)"), false);
+			ctx.getSource().sendSuccess(() -> Component.literal("%s has %d villager kill%s (cached)".formatted(name, kills, plural(kills))), false);
 			return kills;
 		}
 		ctx.getSource().sendFailure(Component.literal("Unknown player: " + name));
@@ -94,17 +96,26 @@ public final class ArchGolemCommands {
 		return 0;
 	}
 
-	private static int set(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+	private static int set(CommandContext<CommandSourceStack> ctx) {
 		String name = StringArgumentType.getString(ctx, "player");
 		int kills = IntegerArgumentType.getInteger(ctx, "kills");
 		var online = KillTracker.findOnline(ctx.getSource().getServer(), name);
 		if (online.isPresent()) {
 			KillTracker.setKills(online.get(), kills);
-			ctx.getSource().sendSuccess(() -> Component.literal("Set " + name + " villager kills to " + kills), true);
+			ctx.getSource().sendSuccess(() -> Component.literal("Set %s villager kills to %d".formatted(name, kills)), true);
 			return kills;
 		}
 		KillTracker.setCachedByName(name, kills);
-		ctx.getSource().sendSuccess(() -> Component.literal("Set cached villager kills for " + name + " to " + kills + " (offline; applied on next login if UUID matches cache)"), true);
+		ctx.getSource().sendSuccess(() -> Component.literal("Set cached villager kills for %s to %d (offline)".formatted(name, kills)), true);
 		return kills;
+	}
+
+	private static int configGet(CommandContext<CommandSourceStack> ctx) {
+		String dump = ArchGolemMod.CONFIG.formatForDisplay();
+		for (String line : dump.split("\n")) {
+			String s = line;
+			ctx.getSource().sendSuccess(() -> Component.literal(s), false);
+		}
+		return 1;
 	}
 }
