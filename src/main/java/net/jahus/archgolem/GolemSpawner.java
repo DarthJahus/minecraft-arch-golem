@@ -1,5 +1,6 @@
 package net.jahus.archgolem;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,6 +50,8 @@ public final class GolemSpawner {
 		golem.setPersistentAngerTarget(EntityReference.of(player));
 		golem.startPersistentAngerTimer();
 
+		golem.addTag("archgolem");
+
 		if (!level.addFreshEntity(golem)) {
 			return false;
 		}
@@ -84,7 +87,7 @@ public final class GolemSpawner {
 			return;
 		}
 		String text = template.replace("%player%", player.getScoreboardName());
-		Component message = Component.literal(text);
+		Component message = Component.literal(text).withStyle(ChatFormatting.DARK_RED);
 		level.getServer().getPlayerList().broadcastSystemMessage(message, false);
 	}
 
