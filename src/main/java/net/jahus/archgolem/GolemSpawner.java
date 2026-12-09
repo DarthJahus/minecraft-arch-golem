@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 public final class GolemSpawner {
 	private GolemSpawner() {
@@ -171,7 +172,7 @@ public final class GolemSpawner {
 		instance.setBaseValue(ModConfig.resolveAttribute(spec, instance.getBaseValue()));
 	}
 
-	static BlockPos findSpawnPos(ServerLevel level, BlockPos origin, int radius) {
+	public static @Nullable BlockPos findSpawnPos(ServerLevel level, BlockPos origin, int radius) {
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		RandomSource random = level.getRandom();
 

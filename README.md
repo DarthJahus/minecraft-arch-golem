@@ -42,4 +42,6 @@ Attribute values: absolute (`"200"`), multiplier (`"x2.5"` / `"*3"`) or offset (
 - [x] Boss-bar?
 - ~~Force global-agro?~~  
   No.
-- [ ] Improve Arch-Golem AI? (Jump in water, destroy nearby blocks, teleport when stuck)
+- [x] Improve Arch-Golem AI  
+- [ ] Config for Arch-Golem AI: Jump in water, destroy nearby blocks, teleport when stuck.
+
