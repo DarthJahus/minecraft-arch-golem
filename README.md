@@ -10,8 +10,9 @@ Environment: Server-side / single-player.
 - Kill credit: direct kill, tamed-pet owner or last player attacker.
 - Overworld kills only.
 - Once `kill_threshold` is reached, each new villager kill rolls `spawn_chance`.
-- On success: sky-visible standable spot within `search_radius`: golem, thunder + particles, nausea; counter reset.
+- On success: sky-visible standable spot within `search_radius`: golem, thunder + particles, nausea, boss bar; counter reset.
 - If no valid spot: counter is **not** reset. Spawn will be retried at next kill.
+- Once killed, the arch-golem drops items from a custom loot table (can be modified by a datapack).
 
 ## Commands (permission level 2 / gamemaster)
 
@@ -36,6 +37,9 @@ Attribute values: absolute (`"200"`), multiplier (`"x2.5"` / `"*3"`) or offset (
 
 ## ToDo
 
-- [ ] Optional loot drop on kill?
-- [ ] Boss-bar?
-- [ ] Force global-agro?
+- [x] Optional loot drop on kill?  
+  Loot Table has been modified to replace iron ingot with netherite ingot. Admins can modify the loot table with a datapack.
+- [x] Boss-bar?
+- ~~Force global-agro?~~  
+  No.
+- [ ] Improve Arch-Golem AI? (Jump in water, destroy nearby blocks, teleport when stuck)
