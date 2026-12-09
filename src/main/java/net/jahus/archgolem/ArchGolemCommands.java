@@ -11,8 +11,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
-
 
 public final class ArchGolemCommands {
 	private ArchGolemCommands() {

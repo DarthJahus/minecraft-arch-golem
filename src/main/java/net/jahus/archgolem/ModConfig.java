@@ -39,6 +39,12 @@ public final class ModConfig {
 	 */
 	public String spawnMessage = DEFAULT_SPAWN_MESSAGE;
 
+	public boolean waterJump = true;
+	public double waterJumpChance = 0.25;
+	public boolean breakBlocks = true;
+	public boolean teleport = true;
+	public int teleportAfterTicks = 60;
+
 	/** Attribute id path (e.g. max_health): absolute or xN. */
 	public Map<String, String> attributes = defaultAttributes();
 
@@ -71,6 +77,21 @@ public final class ModConfig {
 			if (root.has("spawn_message")) {
 				cfg.spawnMessage = root.get("spawn_message").getAsString();
 			}
+			if (root.has("water_jump")) {
+				cfg.waterJump = root.get("water_jump").getAsBoolean();
+			}
+			if (root.has("water_jump_chance")) {
+				cfg.waterJumpChance = Math.clamp(root.get("water_jump_chance").getAsDouble(), 0, 1);
+			}
+			if (root.has("break_blocks")) {
+				cfg.breakBlocks = root.get("break_blocks").getAsBoolean();
+			}
+			if (root.has("teleport")) {
+				cfg.teleport = root.get("teleport").getAsBoolean();
+			}
+			if (root.has("teleport_after_ticks")) {
+				cfg.teleportAfterTicks = Math.max(10, root.get("teleport_after_ticks").getAsInt());
+			}
 			if (root.has("attributes") && root.get("attributes").isJsonObject()) {
 				cfg.attributes = new LinkedHashMap<>();
 				JsonObject attrs = root.getAsJsonObject("attributes");
@@ -95,6 +116,11 @@ public final class ModConfig {
 		root.addProperty("golem_name", golemName);
 		root.addProperty("scale", scale);
 		root.addProperty("spawn_message", spawnMessage);
+		root.addProperty("water_jump", waterJump);
+		root.addProperty("water_jump_chance", waterJumpChance);
+		root.addProperty("break_blocks", breakBlocks);
+		root.addProperty("teleport", teleport);
+		root.addProperty("teleport_after_ticks", teleportAfterTicks);
 		JsonObject attrs = new JsonObject();
 		for (var e : attributes.entrySet()) {
 			attrs.addProperty(e.getKey(), e.getValue());
@@ -121,6 +147,11 @@ public final class ModConfig {
 		sb.append("  golem_name = ").append(golemName).append('\n');
 		sb.append("  scale = ").append(scale).append('\n');
 		sb.append("  spawn_message = ").append(spawnMessage).append('\n');
+		sb.append("  water_jump = ").append(waterJump).append('\n');
+		sb.append("  water_jump_chance = ").append(waterJumpChance).append('\n');
+		sb.append("  break_blocks = ").append(breakBlocks).append('\n');
+		sb.append("  teleport = ").append(teleport).append('\n');
+		sb.append("  teleport_after_ticks = ").append(teleportAfterTicks).append('\n');
 		sb.append("  attributes:");
 		for (var e : attributes.entrySet()) {
 			sb.append("\n    ").append(e.getKey()).append(" = ").append(e.getValue());
@@ -143,6 +174,7 @@ public final class ModConfig {
 		m.put("scale", "1.25");                  // bigger
 		m.put("entity_interaction_range", "+2"); // absolute offset handled in resolver
 		m.put("attack_range", "+2");
+		m.put("jump_strength", "0.5");
 		return m;
 	}
 
